@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "tbl_visa_packages" ADD COLUMN     "currency" TEXT NOT NULL DEFAULT 'USD',
+ADD COLUMN     "price" DOUBLE PRECISION NOT NULL DEFAULT 0;

@@ -1,0 +1,16 @@
+
+# PostgreSQL Setup for remote access
+Connect DB from local => DONE [File location: /var/lib/postgresql/data]
+- Locate and edit `postgresql.conf` => listen_addresses = '*'
+- Locate and edit `pg_hba.conf` => Allow replication connections from localhos => host all all 0.0.0.0/0 md5
+- Restart postgresql service
+- Open TCP port 5432 in AWS security group
+
+=====Agent Verification Process=====
+1. User applies to become an agent.
+2. Admin reviews the application.
+3. Admin approves or rejects the application.
+4. If approved, the user is assigned the 'agent' role.
+5. If agent is applying, display agent price 
+6. If agent is applying, use agent price in payment flow.
+7. If agent is applying, save extra info on transaction????

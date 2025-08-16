@@ -1,0 +1,11 @@
+Dockerfile.*
+.dockerignore
+node_modules
+npm-debug.log
+
+play/
+deploy/
+files/
+
+README.md
+.git

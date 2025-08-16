@@ -1,0 +1,80 @@
+<html>
+  <head>
+    <meta charset='UTF-8' />
+    <title>Visa Application Confirmation</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f7f9fc;
+        color: #333333;
+        padding: 20px;
+      }
+      .container {
+        max-width: 600px;
+        margin: auto;
+        background-color: #ffffff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      }
+      .header {
+        text-align: center;
+        color: #2c3e50;
+      }
+      .content {
+        margin-top: 20px;
+      }
+      .status-badge {
+        display: inline-block;
+        background-color: #28a745;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        margin: 10px 0;
+      }
+      .footer {
+        margin-top: 40px;
+        font-size: 13px;
+        color: #888888;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class='container'>
+      <h2 class='header'>🎯 Visa Application Submitted Successfully!</h2>
+
+      <div class='content'>
+        <p>Dear <strong>{{customerName}}</strong>,</p>
+
+        <p>Great news! Your visa application has been <span class='status-badge'>SUCCESSFULLY SUBMITTED</span> and is now being processed.</p>
+
+        <h3>What happens next?</h3>
+        <ul>
+          <li>✅ Your payment has been confirmed</li>
+          <li>📋 Your application is under review</li>
+          <li>📧 You'll receive updates on your application status</li>
+          <li>🎉 We'll notify you once your visa is approved</li>
+        </ul>
+
+        <p><strong>Application Details:</strong></p>
+        <ul>
+          <li><strong>Visa Type:</strong> {{visaType}}</li>
+          <li><strong>Destination:</strong> {{destination}}</li>
+          <li><strong>Application Date:</strong> {{applicationDate}}</li>
+          <li><strong>Reference ID:</strong> {{referenceId}}</li>
+        </ul>
+
+        <p>Our team is working diligently to process your application. You can expect to hear from us within the standard processing time for your visa type.</p>
+
+        <p>If you have any questions or need to provide additional documents, please don't hesitate to contact us.</p>
+      </div>
+
+      <div class='footer'>
+        Thank you for choosing NepexTravels for your visa services!<br />
+        — NepexTravels Team
+      </div>
+    </div>
+  </body>
+</html> 

@@ -1,0 +1,489 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Article {
+  id              Int               @id @default(autoincrement())
+  uuid            String            @unique @default(uuid()) @db.Uuid
+  title           String
+  slug            String            @unique
+  content         String
+  excerpt         String?
+  published       Boolean           @default(false)
+  imageUrl        String?
+  authorId        String            @db.Uuid
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  deletedAt       DateTime?
+  categories      String[]
+  country         String?
+  tags            String[]
+  ArticleCategory ArticleCategory[]
+  author          User              @relation(fields: [authorId], references: [uuid])
+
+  @@map("tbl_articles")
+}
+
+model Category {
+  id                Int               @id @default(autoincrement())
+  uuid              String            @unique @default(uuid()) @db.Uuid
+  name              String
+  slug              String?           @unique
+  createdAt         DateTime          @default(now())
+  articleCategories ArticleCategory[]
+}
+
+model ArticleCategory {
+  articleId  Int
+  categoryId Int
+  article    Article  @relation(fields: [articleId], references: [id])
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  @@id([articleId, categoryId])
+}
+
+model AgentInfo {
+  id                  Int       @id @default(autoincrement())
+  uuid                String    @unique @default(uuid()) @db.Uuid
+  companyName         String
+  officeContact       String
+  officeEmail         String
+  officeAddress       String
+  companyRegistration String
+  trnNumber           String
+  isVerified          Boolean   @default(false)
+  companyLogo         String?
+  website             String?
+  userId              String    @unique @db.Uuid
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
+  User                User      @relation(fields: [userId], references: [uuid])
+
+  @@map("tbl_agent_info")
+}
+
+model User {
+  id                                                  Int             @id @default(autoincrement())
+  uuid                                                String          @unique @default(uuid()) @db.Uuid
+  name                                                String
+  username                                            String          @unique
+  email                                               String          @unique
+  phone                                               String?
+  gender                                              GENDER          @default(UNKNOWN)
+  extras                                              Json?
+  service                                             LOGIN_SERVICE   @default(EMAIL)
+  otp                                                 String?
+  otpExpiresAt                                        String?
+  challenge                                           String?
+  roleId                                              Int
+  createdAt                                           DateTime        @default(now())
+  updatedAt                                           DateTime        @updatedAt
+  deletedAt                                           DateTime?
+  AgentInfo                                           AgentInfo?
+  Article                                             Article[]
+  AuditLog                                            AuditLog[]
+  Country                                             Country[]
+  ownedEWallets                                       tbl_e_wallets[] @relation("EWallet_userId")       
+  createdEWallets                                     tbl_e_wallets[] @relation("WalletCreatedBy")     
+  verifiedEWallets                                    tbl_e_wallets[] @relation("WalletVerifiedBy")
+  eWalletBalance                                      EWalletBalance? @relation("UserBalance")
+  Transaction                                         Transaction[]
+  Submission                                          Submission[]
+  TourBookings                                        TourBookings[]
+  role                                                Role            @relation(fields: [roleId], references: [id])
+  Visa                                                Visa[]
+  VisaPackage                                         VisaPackage[]
+
+  UserVisaApplications                                UserVisaApplication[] 
+  contactedApplications UserVisaApplication[]    @relation("UserContacted")
+
+  @@unique([username, phone], name: "unique_username_phone")
+  @@map("tbl_users")
+}
+
+model Role {
+  id          Int       @id @default(autoincrement())
+  uuid        String    @unique @default(uuid()) @db.Uuid
+  name        String    @unique
+  permissions String[]
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  User        User[]
+
+  @@map("tbl_roles")
+}
+
+model Submission {
+  id                  Int               @id @default(autoincrement())
+  uuid                String            @unique @default(uuid()) @db.Uuid
+  firstName           String
+  lastName            String
+  gender              GENDER            @default(UNKNOWN)
+  phone               String
+  email               String
+  dob                 DateTime
+  birthPlace          String
+  applyingFrom        String
+  applyingTo          String
+  passportNo          String
+  passportIssueDate   DateTime
+  passportExpiryDate  DateTime
+  passportIssuedPlace String
+  occupation          String            @default("Unknown")
+  education           String            @default("None")
+  passportImgUrl      String
+  photoUrl            String
+  supportingDocsUrl   String[]
+  fatherName          String
+  motherName          String
+  emergencyContact    String
+  stayAddress         String
+  stayContactNo       String
+  remarks             String?
+  feedbackDocsUrl     String[]
+  status              SUBMISSION_STATUS @default(DRAFT)
+  submittedSource     SUBMISSION_SOURCE @default(WEBSITE)
+  extras              Json?
+  isLocked            Boolean           @default(false)
+  lastUpdatedBy       String?           @db.Uuid
+  submittedBy         String            @db.Uuid
+  visaId              String            @db.Uuid
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  deletedAt           DateTime?
+  hasPaid             Boolean           @default(false)
+  permanentAddress    String            @default("")
+  religion            String            @default("Unknown")
+  arrivalDate         DateTime          @default(now())
+  comingFrom          String            @default("Unknown")
+  maritalStatus       String            @default("Unknown")
+  reference           String            @default("")
+  visitReason         String            @default("Unknown")
+  Transaction         Transaction[]
+  User                User              @relation(fields: [submittedBy], references: [uuid])
+  visa                Visa              @relation(fields: [visaId], references: [uuid])
+  unifiedLog UnifiedTransactionLog[]
+
+  @@index([firstName, lastName, phone, status], map: "submission_index")
+  @@map("tbl_submissions")
+}
+
+model Transaction {
+  id              Int        @id @default(autoincrement())
+  uuid            String     @unique @default(uuid()) @db.Uuid
+  txnId           String     @unique
+  txnSource       String
+  currency        String
+  txnAmount       Float
+  commisionAmount Float
+  txnFee          Float?     @default(0)
+  txnData         Json       @db.Json
+  status          TXN_STATUS @default(UNKNOWN)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime?
+  customerId      String     @db.Uuid
+  submissionId    String    @db.Uuid
+  Customer        User       @relation(fields: [customerId], references: [uuid])
+  Submission      Submission @relation(fields: [submissionId], references: [uuid])
+  unifiedLog UnifiedTransactionLog[]
+
+  @@index([txnSource], map: "transaction_index")
+  @@map("tbl_payment_transactions")
+}
+
+model Visa {
+  id                 Int          @id @default(autoincrement())
+  uuid               String       @unique @default(uuid()) @db.Uuid
+  name               String
+  currency           String
+  price              Float
+  sourceCountry      String
+  destinationCountry String
+  type               VISA_TYPE    @default(NORMAL)
+  visaValidDays      Int
+  requiredDocs       String[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  deletedAt          DateTime?
+  createdBy          String?      @db.Uuid
+  notes              String?
+  agentPrice         Float        @default(0)
+  Submission         Submission[]
+  User               User?        @relation(fields: [createdBy], references: [uuid])
+
+  @@unique([name, sourceCountry, destinationCountry], name: "unique__name_countries")
+  @@map("tbl_visa")
+}
+
+model AuditLog {
+  id          Int      @id @default(autoincrement())
+  uuid        String   @unique @default(uuid()) @db.Uuid
+  action      String
+  targetModel String
+  data        Json?    @db.Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  targetId    String?
+  createdBy   String?  @db.Uuid
+  User        User?    @relation(fields: [createdBy], references: [uuid])
+
+  @@map("tbl_audit_logs")
+}
+
+model Stats {
+  name      String    @id @unique
+  data      Json
+  group     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+
+  @@map("tbl_stats")
+}
+
+model VisaPackage {
+  id           Int            @id @default(autoincrement())
+  uuid         String         @unique @default(uuid()) @db.Uuid
+  featuredImg  String
+  name         String
+  slug         String         @unique
+  description  String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime?      @updatedAt
+  deletedAt    DateTime?
+  country      String         @db.Uuid
+  createdBy    String         @db.Uuid
+  currency     String         @default("USD")
+  price        Float          @default(0)
+  type         String?
+  days         Int            @default(0)
+  nights       Int            @default(0)
+  agentPrice   Float          @default(0)
+  gallery      String[]
+  TourBookings TourBookings[]
+  Country      Country        @relation(fields: [country], references: [uuid])
+  User         User           @relation(fields: [createdBy], references: [uuid])
+
+  @@map("tbl_visa_packages")
+}
+
+model TourBookings {
+  id              Int            @id @default(autoincrement())
+  uuid            String         @unique @default(uuid()) @db.Uuid
+  txnId           String         @unique
+  currency        String
+  amount          Float
+  txnData         Json?          @db.Json
+  txnStatus       TXN_STATUS     @default(UNKNOWN)
+  status          BOOKING_STATUS @default(PENDING)
+  paymentMethod   String
+  notes           String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  deletedAt       DateTime?
+  tourPackageId   String         @db.Uuid
+  bookedBy        String         @db.Uuid
+  referenceNumber String         @unique
+  guestDetails    Json?          @db.Json
+  preferredDate   DateTime?
+  totalGuests     Int            @default(1)
+  User            User           @relation(fields: [bookedBy], references: [uuid])
+  TourPackage     VisaPackage    @relation(fields: [tourPackageId], references: [uuid])
+
+  unifiedLog UnifiedTransactionLog[]
+
+  @@map("tbl_tour_bookings")
+}
+
+model Country {
+  id          Int           @id @default(autoincrement())
+  uuid        String        @unique @default(uuid()) @db.Uuid
+  name        String        @unique
+  currency    String
+  isoCode     String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime?     @updatedAt
+  deletedAt   DateTime?
+  createdBy   String?       @db.Uuid
+  User        User?         @relation(fields: [createdBy], references: [uuid])
+  VisaPackage VisaPackage[]
+  
+  adCountries AdCountry[]
+
+  @@map("tbl_country")
+}
+
+model Ad {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid()) @db.Uuid
+  link      String
+  image     String
+  alttext   String?
+  isActive  Boolean  @default(true)
+  location  AD_LOCATION @default(HOME)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  adCountries AdCountry[]
+}
+
+model AdCountry {
+  adId      String @db.Uuid
+  countryId String @db.Uuid
+
+  ad       Ad      @relation(fields: [adId], references: [uuid])
+  country  Country @relation(fields: [countryId], references: [uuid])
+
+  @@id([adId, countryId])
+  @@map("tbl_ad_countries")  // optional table name
+}
+
+
+model tbl_e_wallets {
+  id                                              Int      @id @default(autoincrement())
+  uuid                                           String   @unique @default(uuid()) @db.Uuid
+  transactionId                                   String   @unique
+  amount                                          Float
+  timestamp                                       DateTime @default(now())
+  isVerified                                      Boolean  @default(false)
+  type                                            String
+  availableAmount                                 Float
+  method                                          String
+  userId                                          String   @db.Uuid
+  createdById                                     String   @db.Uuid
+  verifiedById                                    String?  @db.Uuid
+  createdAt                                       DateTime @default(now())
+  updatedAt                                       DateTime @updatedAt
+  
+  user                                            User     @relation("EWallet_userId", fields: [userId], references: [uuid])
+  createdBy                                       User     @relation("WalletCreatedBy", fields: [createdById], references: [uuid])
+  verifiedBy                                      User?    @relation("WalletVerifiedBy", fields: [verifiedById], references: [uuid])
+}
+
+model EWalletBalance {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @default(uuid()) @db.Uuid
+
+  availableAmount Float
+  isVerified      Boolean  @default(false)
+  
+
+  userId          String   @unique @db.Uuid
+  user            User     @relation("UserBalance", fields: [userId], references: [uuid])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("tbl_e_wallets_balance")
+}
+
+model UserVisaApplication {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  goingto       String
+  type          String
+  nationality   String
+  isContacted   Boolean     @default(false)
+  contactedById   String?   @db.Uuid
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  // Relations
+  User         User      @relation(fields: [userId], references: [uuid])
+  contactedBy     User?     @relation("UserContacted", fields: [contactedById], references: [uuid])
+ 
+}
+
+
+enum TransactionSource {
+  VISA
+  TOUR
+  TOPUP
+}
+
+model UnifiedTransactionLog {
+  id              Int           @id @default(autoincrement())
+  uuid            String        @unique @default(uuid()) @db.Uuid
+  sourceType      TransactionSource
+  transactionId   String        @db.Uuid
+  submissionId    String?       @db.Uuid    // optional because Submission relation is optional
+  tourBookingId   String?       @db.Uuid    // optional because TourBooking relation is optional
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+    transaction     Transaction   @relation(fields: [transactionId], references: [uuid])
+  submission      Submission?   @relation(fields: [submissionId], references: [uuid])
+  tourBooking     TourBookings? @relation(fields: [tourBookingId], references: [uuid])
+  @@map("tbl_unified_transaction_logs")
+}
+
+
+
+enum BOOKING_STATUS {
+  PENDING
+  CONFIRMED
+  CANCELED
+  EXPIRED
+  REFUNDED
+}
+
+enum TXN_STATUS {
+  UNKNOWN
+  FAILED
+  SUCCESS
+}
+
+enum GENDER {
+  MALE
+  FEMALE
+  OTHER
+  UNKNOWN
+}
+
+enum LOGIN_SERVICE {
+  EMAIL
+  GMAIL
+  PHONE
+}
+
+enum SUBMISSION_STATUS {
+  DRAFT
+  PENDING
+  IN_REVIEW
+  IN_PROCESS
+  RETURNED
+  ON_HOLD
+  VISA_GRANTED
+  VISA_REJECTED
+}
+
+enum SUBMISSION_SOURCE {
+  ONSITE
+  WEBSITE
+}
+
+enum VISA_TYPE {
+  NORMAL
+  EXPRESS
+  UNKNOWN
+}
+
+enum AD_LOCATION {
+  HOME
+  ABOUT
+  BLOGS
+  CONTACT
+  TOURPACKAGE
+  FEATURED
+}

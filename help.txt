@@ -1,0 +1,5 @@
+===Generate CSR KEY===
+openssl req -new -newkey rsa:2048 -nodes -keyout prod_nabil_private.key -out prod_nabil_request.csr
+
+======DB RESTORE COMMAND========
+psql -U postgres -h HOST -p PORT -d DB_NAME -f /home/binod/Downloads/FILE_NAME.sql
